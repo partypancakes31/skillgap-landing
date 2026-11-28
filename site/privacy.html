@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Geist+Mono:wght@400&display=swap">
   <!--
     Privacy notice for gaplee.space, served at /privacy. Direction C in DESIGN.md (a Read page);
-    tokens copied from the :root block of /index.html. Static, no script, no motion.
+    tokens copied from the :root block of /index.html. Static; the only script and motion is the back-to-top button.
   -->
   <style>
     :root {
@@ -26,6 +26,7 @@
       --tint:      #f6f3ee;
       --tint-2:    #ede7dc;
       --gold:      #c9a96e;
+      --gold-pale: #f3ead9;
       --night:     #0a0a0a;
       --white:     #ffffff;
       --ink-hover: #2a2722;
@@ -39,6 +40,7 @@
       --gut:   clamp(16px, 4vw, 40px);
       --bar-h: 60px;
       --cell:  44px;
+      --ease:  cubic-bezier(.2, .7, .2, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -106,12 +108,15 @@
     .body .wrap { display: grid; gap: 40px; }
     .toc { display: none; }
     .toc p { margin-bottom: 14px; }
-    .toc a { display: block; padding: 7px 0; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); transition: color .2s ease; }
+    .toc a { display: block; padding: 8px 10px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); transition: color .2s ease, background-color .2s ease; }
     .toc li:last-child a { border-bottom: 1px solid var(--line); }
-    .toc a:hover { color: var(--ink); }
+    .toc a:hover { color: var(--ink); background: var(--tint); }
+    .toc a[aria-current] { color: var(--ink); background: var(--gold-pale); }
     @media (min-width: 960px) {
       .body .wrap { grid-template-columns: minmax(200px, 3fr) 9fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
       .toc { display: block; position: sticky; top: 32px; }
+      /* Room after the last section, so every heading can scroll up to the list's 140px trigger line */
+      .text section:last-child { min-height: calc(100vh - 340px); }
     }
 
     .text { max-width: 66ch; }
@@ -141,6 +146,22 @@
     .foot nav { display: flex; gap: 20px; }
     .foot a { color: var(--white); display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
     .foot a:hover { color: var(--gold); }
+
+    /* Back to top: a square ink button, shown once the head has scrolled away, hidden over the footer */
+    .to-top {
+      position: fixed; z-index: 10;
+      right: var(--gut); bottom: calc(var(--gut) + env(safe-area-inset-bottom));
+      width: 44px; height: 44px; display: grid; place-items: center;
+      background: var(--ink); color: var(--white); border: 0; border-radius: 0; padding: 0; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0; visibility: hidden; transform: translateY(8px);
+      transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s linear .2s, background-color .2s ease;
+    }
+    .to-top.show { opacity: 1; visibility: visible; transform: none; transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s, background-color .2s ease; }
+    .to-top svg { width: 16px; height: 16px; }
+    .to-top:hover { background: var(--ink-hover); }
+    .to-top:active { transform: scale(.97); }
+    @media (prefers-reduced-motion: reduce) { .to-top, .to-top.show { transform: none; transition: opacity .2s linear, visibility 0s; } }
   </style>
 </head>
 <body>
@@ -158,7 +179,7 @@
   </header>
 
   <main id="main">
-    <div class="head">
+    <div class="head" id="top">
       <div class="wrap">
         <h1>Privacy notice</h1>
         <p class="lead">What we collect when you contact us, why we need it, who else handles it, and what you can ask us to do with it.</p>
@@ -255,5 +276,51 @@
       <nav aria-label="Footer"><a href="/">Home</a><a href="mailto:hello@gaplee.space">hello@gaplee.space</a></nav>
     </div>
   </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+  </button>
+
+  <script>
+    // On this page: highlight the section being read (the last one whose top has passed 140px from the top).
+    (function () {
+      var links = [].slice.call(document.querySelectorAll('.toc a'));
+      var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      if (!links.length || sections.indexOf(null) !== -1) return;
+      var current = -1, queued = false;
+      function mark() {
+        queued = false;
+        var line = 140, i = 0;
+        sections.forEach(function (sec, k) { if (sec.getBoundingClientRect().top <= line) i = k; });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) i = sections.length - 1;
+        if (i === current) return;
+        if (current !== -1) links[current].removeAttribute('aria-current');
+        links[i].setAttribute('aria-current', 'location');
+        current = i;
+      }
+      function queue() { if (!queued) { queued = true; requestAnimationFrame(mark); } }
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      mark();
+    })();
+
+    // Back to top: show after the head scrolls out of view, hide while the footer is on screen.
+    (function () {
+      var btn = document.querySelector('.to-top');
+      var head = document.getElementById('top');
+      var foot = document.querySelector('.foot');
+      if (!btn || !head || !foot || !('IntersectionObserver' in window)) return;
+      var pastHead = false, footVisible = false;
+      function update() { btn.classList.toggle('show', pastHead && !footVisible); }
+      new IntersectionObserver(function (e) { pastHead = !e[0].isIntersecting; update(); }).observe(head);
+      new IntersectionObserver(function (e) { footVisible = e[0].isIntersecting; update(); }).observe(foot);
+      btn.addEventListener('click', function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        var brand = document.querySelector('.brand');
+        if (brand) brand.focus({ preventScroll: true });
+      });
+    })();
+  </script>
 </body>
 </html>
