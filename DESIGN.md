@@ -398,3 +398,7 @@ Lead: `design-taste-frontend`, because `/services` is a public marketing page. A
   section being read (the last one whose top has passed 140px) gets `--gold-pale` behind ink text
   and `aria-current="location"`; hover is `--tint`. From 960px the last section has a min-height
   so every heading can reach the trigger line.
+- 2026-11-29: Fix: on the homepage, the floating back-to-top button covered the "Inquiry or
+  booking" option in the form at 375px. It now also hides while the contact section is on screen
+  (as it already did over the footer). No change to its look or motion. Found with the new
+  `verify` skill (`.claude/skills/verify/SKILL.md`).

@@ -455,7 +455,8 @@
     .foot-legal a { color: var(--white); display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; transition: color .2s ease; }
     .foot-legal a:hover { color: var(--gold); }
 
-    /* Back to top: a square ink button, shown once the hero has scrolled away, hidden over the footer.
+    /* Back to top: a square ink button, shown once the hero has scrolled away, hidden over the
+       contact section and the footer.
        A plain link to #main, so it uses the page's smooth in-page scrolling. */
     .to-top {
       position: fixed; z-index: 40;
@@ -1497,15 +1498,18 @@
     })();
   </script>
   <script>
-    // Back to top: show after the hero scrolls out of view, hide while the footer is on screen.
+    // Back to top: show after the hero scrolls out of view, hide while the contact section or the
+    // footer is on screen, so it never sits over the form's fields or options.
     (function () {
       var btn = document.querySelector('.to-top');
       var hero = document.querySelector('.hero');
+      var contact = document.getElementById('contact');
       var foot = document.querySelector('.foot');
-      if (!btn || !hero || !foot || !('IntersectionObserver' in window)) return;
-      var pastHero = false, footVisible = false;
-      function update() { btn.classList.toggle('show', pastHero && !footVisible); }
+      if (!btn || !hero || !contact || !foot || !('IntersectionObserver' in window)) return;
+      var pastHero = false, contactVisible = false, footVisible = false;
+      function update() { btn.classList.toggle('show', pastHero && !contactVisible && !footVisible); }
       new IntersectionObserver(function (e) { pastHero = !e[0].isIntersecting; update(); }).observe(hero);
+      new IntersectionObserver(function (e) { contactVisible = e[0].isIntersecting; update(); }).observe(contact);
       new IntersectionObserver(function (e) { footVisible = e[0].isIntersecting; update(); }).observe(foot);
     })();
   </script>
