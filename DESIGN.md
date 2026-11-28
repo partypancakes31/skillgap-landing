@@ -165,8 +165,9 @@ Mobile-first. Base styles target 375px; then `min-width: 640px`, `720px` (bar em
 - Use: "you" and "we", concrete deliverables (website, inquiry form, booking, dashboard), "free
   preview".
 - Leave out: the business registration, and any other detail that doesn't help a visitor
-  decide or act. The region appears only in the footer legal line and structured data. The one
-  exception is the payment FAQ's line about BIR-registered invoices, which corporate buyers need.
+  decide or act. The region appears only in the footer legal line, structured data and the
+  privacy notice. (The payment FAQ's BIR-registered invoice line was removed 2026-11-28 until
+  BIR registration is done; it comes back then, because corporate buyers need it.)
 - Banned words: elevate, seamless, unlock, supercharge, revolutionize, cutting-edge,
   game-changer, effortless, delve, robust, empower, leverage, "world-class", "solutions" on its
   own, "in today's fast-paced world".
@@ -372,3 +373,16 @@ Lead: `design-taste-frontend`, because `/services` is a public marketing page. A
   disconnected; the domain registration stays at Vercel. `vercel.json`, `.vercelignore` and the
   old `api/contact.js` are removed; the product's `api/analyze.js` and `api/_lib/` moved to
   `_parked/product/api/` with the rest of the parked product.
+- 2026-11-28: The payment FAQ's "official BIR-registered invoice" sentence is removed (PR #6):
+  BIR registration isn't done yet, so the promise wasn't true. It returns once the Certificate
+  of Registration and registered invoices are in place.
+- 2026-11-28: Christian asked for a privacy notice (the inquiry form collects name, company,
+  email, phone and a message, with no notice). New `site/privacy.html`, served at `/privacy`, a
+  Read page in Direction C: the 404 page's bar, a tinted grid head with the title, lead and a mono
+  "Last updated" line, then from 960px a sticky "On this page" list beside a 66ch text column
+  with hairline-split sections, a hairline table of the services that handle data (Cloudflare,
+  EmailJS, Google, Resend), and a one-line night footer. No tag above the h1 (it only repeated
+  the title). Static, no motion. Linked from the form note ("Privacy notice") and the footer
+  legal row ("Privacy"); added to the sitemap. Choices Christian can change: inquiries are
+  deleted 12 months after the last message if no project starts; requests are answered within
+  15 days.

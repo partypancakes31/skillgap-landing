@@ -423,6 +423,8 @@
     .submit { width: 100%; min-height: 52px; }
     .submit:disabled { opacity: .6; cursor: progress; }
     .form-note { font-size: 13px; color: var(--muted); }
+    .form-note a { color: var(--ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .form-note a:hover { color: var(--ink); }
     .req { color: var(--ink); }
     .form-req { font: 400 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
     .form-error { font-size: 14px; color: var(--error); }
@@ -450,6 +452,8 @@
     .foot-status a:hover { color: var(--gold); }
     .wordmark { font-weight: 500; font-size: clamp(5rem, 29.5vw, 27rem); line-height: .78; letter-spacing: -.07em; white-space: nowrap; margin: clamp(36px, 6vw, 72px) 0 clamp(20px, 3vw, 36px) -.045em; }
     .foot-legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--on-night-faint); }
+    .foot-legal a { color: var(--white); display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; transition: color .2s ease; }
+    .foot-legal a:hover { color: var(--gold); }
     @media (min-width: 960px) { .foot-cols { grid-template-columns: repeat(3, 1fr); } }
 
     /* ── Motion ───────────────────────────────────────────────────────────── */
@@ -972,7 +976,7 @@
             </div>
 
             <button class="btn submit" type="submit" id="f-submit"><span id="f-submit-label">Send inquiry</span><span class="tri" aria-hidden="true"></span></button>
-            <p class="form-note">No payment, no commitment. We'll only use your details to reply to your inquiry.</p>
+            <p class="form-note">No payment, no commitment. We'll only use your details to reply to your inquiry. <a href="/privacy">Privacy notice</a></p>
             <p class="form-error" id="f-error" role="alert" hidden>Your message didn't send. Please try again, or email us at <a href="mailto:hello@gaplee.space?subject=Services%20inquiry">hello@gaplee.space</a>.</p>
           </form>
 
@@ -1013,7 +1017,7 @@
 
       <div class="foot-legal">
         <p>GapLee Information Technology Services · Metro Manila, Philippines</p>
-        <p>© 2026 GapLee</p>
+        <p><a href="/privacy">Privacy</a> <span aria-hidden="true">·</span> © 2026 GapLee</p>
       </div>
     </div>
   </footer>
