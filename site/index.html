@@ -454,6 +454,24 @@
     .foot-legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--on-night-faint); }
     .foot-legal a { color: var(--white); display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; transition: color .2s ease; }
     .foot-legal a:hover { color: var(--gold); }
+
+    /* Back to top: a square ink button, shown once the hero has scrolled away, hidden over the footer.
+       A plain link to #main, so it uses the page's smooth in-page scrolling. */
+    .to-top {
+      position: fixed; z-index: 40;
+      right: var(--gut); bottom: calc(var(--gut) + env(safe-area-inset-bottom));
+      width: 44px; height: 44px; display: grid; place-items: center;
+      background: var(--ink); color: var(--white);
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0; visibility: hidden;
+      transition: opacity .2s var(--ease), visibility 0s linear .2s, background-color .2s ease;
+    }
+    .to-top.show { opacity: 1; visibility: visible; transition: opacity .2s var(--ease), visibility 0s, background-color .2s ease; }
+    .to-top svg { width: 16px; height: 16px; }
+    .to-top:hover { background: var(--ink-hover); }
+    .motion .to-top { transform: translateY(8px); transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s linear .2s, background-color .2s ease; }
+    .motion .to-top.show { transform: none; transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s, background-color .2s ease; }
+    .motion .to-top:active { transform: scale(.97); }
     @media (min-width: 960px) { .foot-cols { grid-template-columns: repeat(3, 1fr); } }
 
     /* ── Motion ───────────────────────────────────────────────────────────── */
@@ -1022,6 +1040,10 @@
     </div>
   </footer>
 
+  <a class="to-top" href="#main" aria-label="Back to top">
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+  </a>
+
   <!-- Plans: a sheet that slides up over the page. Opened by any link to #plans. -->
   <dialog class="sheet" id="plans" aria-labelledby="plans-title">
     <div class="sheet-scroll">
@@ -1472,6 +1494,19 @@
         document.getElementById('f-name').focus({ preventScroll: true });
       }));
       if (location.hash === '#plans') openSheet();
+    })();
+  </script>
+  <script>
+    // Back to top: show after the hero scrolls out of view, hide while the footer is on screen.
+    (function () {
+      var btn = document.querySelector('.to-top');
+      var hero = document.querySelector('.hero');
+      var foot = document.querySelector('.foot');
+      if (!btn || !hero || !foot || !('IntersectionObserver' in window)) return;
+      var pastHero = false, footVisible = false;
+      function update() { btn.classList.toggle('show', pastHero && !footVisible); }
+      new IntersectionObserver(function (e) { pastHero = !e[0].isIntersecting; update(); }).observe(hero);
+      new IntersectionObserver(function (e) { footVisible = e[0].isIntersecting; update(); }).observe(foot);
     })();
   </script>
 </body>

@@ -386,3 +386,15 @@ Lead: `design-taste-frontend`, because `/services` is a public marketing page. A
   legal row ("Privacy"); added to the sitemap. Choices Christian can change: inquiries are
   deleted 12 months after the last message if no project starts; requests are answered within
   15 days.
+- 2026-11-28: Christian asked for a back-to-top button on the privacy page. A 44px square ink
+  button with a drawn up arrow, fixed bottom-right inside the gutter (and the safe area). It fades
+  and rises 8px into view once the head has scrolled away, and hides while the footer is on
+  screen (ink on night would vanish). Click scrolls to the top (smooth; instant with reduced
+  motion) and moves focus to the brand link. Hover `--ink-hover`, press scale .97. Christian then
+  asked for it on the homepage too: the same button, as a link to `#main` so it uses the page's
+  smooth in-page scrolling (the wheel glide stops on hashchange); it shows once the hero has
+  scrolled away and hides over the footer, which keeps its "Back to top" link.
+- 2026-11-28: Christian asked for a highlight on the privacy page's "On this page" list. The
+  section being read (the last one whose top has passed 140px) gets `--gold-pale` behind ink text
+  and `aria-current="location"`; hover is `--tint`. From 960px the last section has a min-height
+  so every heading can reach the trigger line.
