@@ -402,3 +402,16 @@ Lead: `design-taste-frontend`, because `/services` is a public marketing page. A
   booking" option in the form at 375px. It now also hides while the contact section is on screen
   (as it already did over the footer). No change to its look or motion. Found with the new
   `verify` skill (`.claude/skills/verify/SKILL.md`).
+- 2026-11-29: Christian asked for spam protection on the inquiry form. Three checks, in order:
+  (1) the CSS-hidden honeypot is renamed from `_trap` to `company_url`; if it's filled the server
+  answers a fake 200 `{ok:true}` and sends nothing; (2) the page sends `elapsed_ms` (time since
+  page load) and the server rejects anything missing or under 3s with a 400 (the page itself waits
+  out the rest of 3s before sending, so a fast human never sees it); (3) Cloudflare Turnstile,
+  interaction-only, above the Send button, token verified server-side against siteverify with
+  `TURNSTILE_SECRET_KEY` (missing secret = refuse to send; Cloudflare unreachable = 503). While
+  Turnstile works invisibly its row sits out of the form grid (no extra gap); its
+  before-interactive callback adds `.is-shown` so a checkbox gets the normal 20px gaps. If no token
+  arrives within 8s the page says so under the widget (and points to email if the script was
+  blocked); the widget resets after any failed send. Privacy notice: the Cloudflare row now
+  mentions Turnstile; last updated 29 November 2026. The widget allows gaplee.space,
+  www.gaplee.space and gaplee-site.pages.dev (previews); its site key is in the page.
