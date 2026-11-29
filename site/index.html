@@ -427,6 +427,12 @@
     .form-note a:hover { color: var(--ink); }
     .req { color: var(--ink); }
     .form-req { font: 400 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    /* While Turnstile works invisibly, its row sits out of the form's grid (no extra gap). It joins
+       the grid only when a checkbox appears or there's a message to show. */
+    #inquiry { position: relative; }
+    .human { display: grid; gap: 6px; }
+    .human:not(.is-shown):not(:has(.err:not(:empty))) { position: absolute; left: 0; right: 0; height: 0; overflow: hidden; }
+    .human .err:empty { display: none; }
     .form-error { font-size: 14px; color: var(--error); }
     .form-error a { box-shadow: inset 0 -1px 0 currentColor; }
     .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -950,7 +956,7 @@
             <p class="form-req" aria-hidden="true"><span class="req">*</span> Required</p>
             <div class="trap" aria-hidden="true">
               <label for="f-trap">Leave this empty</label>
-              <input id="f-trap" name="_trap" type="text" tabindex="-1" autocomplete="off">
+              <input id="f-trap" name="company_url" type="text" tabindex="-1" autocomplete="off">
             </div>
 
             <div class="row">
@@ -992,6 +998,14 @@
               <label for="f-msg">What do you need? <span class="req" aria-hidden="true">*</span></label>
               <textarea class="input" id="f-msg" name="message" required maxlength="4000" rows="4" aria-describedby="e-msg"></textarea>
               <p class="err" id="e-msg" aria-live="polite"></p>
+            </div>
+
+            <!-- Turnstile (Cloudflare's bot check). Interaction-only: invisible unless Cloudflare needs a
+                 click. The site key below is public; the secret stays in
+                 the Pages project as TURNSTILE_SECRET_KEY). -->
+            <div class="human">
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYb-hlGg6H3HSnx" data-action="inquiry" data-theme="light" data-size="flexible" data-appearance="interaction-only" data-before-interactive-callback="gapleeHumanShown"></div>
+              <p class="err" id="e-human" aria-live="polite"></p>
             </div>
 
             <button class="btn submit" type="submit" id="f-submit"><span id="f-submit-label">Send inquiry</span><span class="tri" aria-hidden="true"></span></button>
@@ -1404,6 +1418,8 @@
       // Inquiry form → existing /api/contact handler (EmailJS). Company goes in from_institution;
       // phone and project type are added to the top of the message.
       const form = document.getElementById('inquiry');
+      // Turnstile calls this when it needs a click, so the widget's row gets its space back.
+      window.gapleeHumanShown = () => document.querySelector('.human').classList.add('is-shown');
       const btn = document.getElementById('f-submit');
       const btnText = document.getElementById('f-submit-label');
       const btnLabel = btnText.textContent;
@@ -1443,7 +1459,27 @@
 
         btn.disabled = true;
         btnText.textContent = 'Sending…';
+        const humanErr = document.getElementById('e-human');
+        humanErr.textContent = '';
+        // Turnstile token: usually ready by now; wait up to 8 seconds if the check is still running.
+        let token = '';
+        for (let i = 0; i < 40 && !token; i++) {
+          token = (window.turnstile && window.turnstile.getResponse()) || '';
+          if (!token) await new Promise((r) => setTimeout(r, 200));
+        }
+        if (!token) {
+          humanErr.textContent = window.turnstile
+            ? 'The security check is still running. Please press Send again in a moment.'
+            : "The security check didn't load (an ad blocker can stop it). Please email hello@gaplee.space instead.";
+          btn.disabled = false;
+          btnText.textContent = btnLabel;
+          return;
+        }
         try {
+          // The server rejects anything sent under 3 seconds after the page loaded (bots post
+          // instantly). A person who fills the form that fast just waits out the remainder here.
+          const MIN_MS = 3000;
+          if (performance.now() < MIN_MS) await new Promise((r) => setTimeout(r, MIN_MS - performance.now() + 50));
           const res = await fetch('/api/contact', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1452,7 +1488,9 @@
               from_email: email,
               from_institution: fields.company.el.value.trim(),
               message: header.join('\n') + '\n\n' + fields.message.el.value.trim(),
-              _trap: document.getElementById('f-trap').value,
+              company_url: document.getElementById('f-trap').value,
+              elapsed_ms: Math.round(performance.now()),
+              'cf-turnstile-response': token,
             }),
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1465,6 +1503,7 @@
           errBox.hidden = false;
           btn.disabled = false;
           btnText.textContent = btnLabel;
+          if (window.turnstile) window.turnstile.reset(); // a token works once; get a fresh one for the retry
         }
       });
       // Plans sheet: a modal dialog over the page. Any link to #plans opens it; the URL shows
@@ -1513,5 +1552,6 @@
       new IntersectionObserver(function (e) { footVisible = e[0].isIntersecting; update(); }).observe(foot);
     })();
   </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </body>
 </html>
