@@ -121,6 +121,16 @@ Run these on the changed HTML files and report anything they find:
 - **Reduced motion:** motion is only added under the `motion` class, which is set when
   `prefers-reduced-motion: no-preference`. New animations must follow the same gate.
 
+- [ ] **Design research and token check:** confirm `DESIGN.md` exists and zero hardcoded hex colors
+  appear in component stylesheets outside root CSS variables (the color command above; any printed
+  line is a finding).
+- [ ] **Anti-slop audit:** display headings use the locked display font with tight tracking, and no
+  banned fonts (`Inter`, `Roboto`, `Space Grotesk`), generic purple gradients or uniform icon-circle
+  grids were introduced.
+- [ ] **Responsive and interactive states:** all CSS grid tracks use `minmax(0, 1fr)` (no mobile
+  overflow), touch targets are `>= 44px`, and interactive controls define `:focus-visible` and
+  `:disabled` states.
+
 Things this skill can't check, so list them as open in the report: the 3-second squint test,
 "real content, nothing invented", and the `break-ui` worst-case data pass. Offer to run
 `break-ui` on the form if the change touched it.
